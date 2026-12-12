@@ -1,0 +1,10 @@
+{
+  "description": "Explore the stunning Caraga Region of the Philippines with a user-friendly tourism website that showcases destinations, allows favorites, and offers detailed information.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
