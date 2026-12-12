@@ -957,7 +957,7 @@ function Home({
             </div>
           </div>
           <div className="container hero__stats">
-            <div className="hero__stat"><strong>40+</strong><span>Natural wonders</span></div>
+            <div className="hero__stat"><strong>28</strong><span>Natural wonders</span></div>
             <div className="hero__stat"><strong>5</strong><span>Provinces to explore</span></div>
             <div className="hero__stat"><strong>∞</strong><span>Stories to take home</span></div>
             <span className="hero__scroll" aria-hidden="true">Scroll to explore <Icon name="arrow" size={16} /></span>
