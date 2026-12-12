@@ -967,13 +967,13 @@ function Home({
         <section className="section section--tinted">
           <div className="container">
             <SectionHeading
-              eyebrow="Off the beaten path"
-              title="Hidden gems"
-              copy="Venture beyond the familiar and uncover the quieter places that reveal Caraga’s wild, authentic spirit."
-              action={<Button variant="secondary" onClick={() => navigate("destinations")}>Discover more gems <Icon name="arrow" size={18} /></Button>}
+                eyebrow="Explore Caraga"
+                title="Featured destinations"
+                copy="From quiet coastlines to rainforest trails, swipe through every wonder Caraga has to offer."
+                action={<Button variant="secondary" onClick={() => navigate("destinations")}>View all destinations <Icon name="arrow" size={18} /></Button>}
             />
             <DestinationCarousel
-              items={allDestinations.filter((destination) => destination.hiddenGem)}
+              items={allDestinations}
               favorites={favorites}
               toggleFavorite={toggleFavorite}
               openDetails={openDetails}
