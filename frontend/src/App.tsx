@@ -1510,9 +1510,9 @@ export default function App() {
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem("caraga_favorites");
-      return saved ? JSON.parse(saved) : ["tinuy-an-falls", "britania-islands"];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return ["tinuy-an-falls", "britania-islands"];
+      return [];
     }
   });
   const [reviews, setReviews] = useState<Review[]>([]);
