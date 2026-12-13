@@ -13,6 +13,7 @@ import {
   Min,
 } from 'class-validator';
 import { DestinationPlan, GalleryItem } from '../../database/entities';
+import { Type } from 'class-transformer';
 
 export class FilterDestinationsDto {
   @ApiPropertyOptional({ description: 'Search by name, province, or description' })
@@ -93,6 +94,7 @@ export class CreateDestinationDto {
   @ApiPropertyOptional({ type: 'array' })
   @IsOptional()
   @IsArray()
+  @Type(() => Object)
   gallery?: GalleryItem[];
 
   @ApiPropertyOptional({ type: 'object', additionalProperties: true })
