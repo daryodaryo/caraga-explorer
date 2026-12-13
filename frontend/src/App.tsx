@@ -1507,14 +1507,7 @@ export default function App() {
   const [listingPreset, setListingPreset] = useState<ListingPreset>({});
   const [selectedId, setSelectedId] = useState("tinuy-an-falls");
   const [allDestinations, setAllDestinations] = useState<Destination[]>(fallbackDestinations);
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("caraga_favorites");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -1539,8 +1532,13 @@ export default function App() {
   // Restore logged-in user and load their PostgreSQL favorites on mount
   useEffect(() => {
     fetchCurrentUser().then((profile) => {
-      if (!profile) return;
-      setUser(profile);
+    if (!profile) {
+      setFavorites([]);
+      localStorage.removeItem("caraga_favorites");
+      return;
+    }
+  setUser(profile);
+  // ...keep the rest as it is
       fetchFavorites()
         .then((favDestinations: Destination[]) => {
           if (Array.isArray(favDestinations)) {
