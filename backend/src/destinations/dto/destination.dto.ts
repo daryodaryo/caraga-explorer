@@ -111,12 +111,6 @@ export class CreateDestinationDto {
 export class UpdateDestinationDto extends PartialType(CreateDestinationDto) {}
 
 export class CreateReviewDto {
-  @ApiProperty({ example: 'Maria Santos' })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
-  name: string;
-
   @ApiProperty({ minimum: 1, maximum: 5, example: 5 })
   @IsInt()
   @Min(1)
