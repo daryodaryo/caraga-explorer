@@ -98,11 +98,11 @@ export function AuthModal({
           {mode === "login" ? "Welcome back" : "Join Caraga Explore"}
         </p>
         <h2 style={{ marginBottom: "0.5rem", fontSize: "1.6rem" }}>
-          {mode === "login" ? "Sign in to sync favorites" : "Create your account"}
+          {mode === "login" ? "Sign in to continue" : "Create your account"}
         </h2>
         <p style={{ color: "#556860", fontSize: "0.92rem", marginBottom: "1.25rem" }}>
           {mode === "login"
-            ? "Save destinations to your PostgreSQL account and access them anywhere."
+            ? "Log in to save favorites and share your reviews."
             : "Save your favorite Caraga spots and build your itinerary."}
         </p>
 
