@@ -35,14 +35,18 @@ export async function fetchDestinationById(id: string) {
 
 export async function postReview(
   destinationId: string,
-  payload: { name: string; rating: number; comment: string },
+  payload: { rating: number; comment: string },
 ) {
   const res = await fetch(`${API_URL}/destinations/${destinationId}/reviews`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders(),
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error('Failed to submit review');
+  if (!res.ok) {
+    const err: any = new Error('Failed to submit review');
+    err.status = res.status;
+    throw err;
+  }
   const json = await res.json();
   return json.data;
 }
