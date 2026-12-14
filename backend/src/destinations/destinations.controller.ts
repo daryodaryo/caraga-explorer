@@ -9,6 +9,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  CurrentUser,
+  JwtUserPayload,
+} from '../common/decorators/current-user.decorator';
 import { Public } from '../common/decorators/public.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { DestinationsService } from './destinations.service';
@@ -63,9 +67,13 @@ export class DestinationsController {
     return this.destinationsService.getReviews(id);
   }
 
-  @Public()
+  @ApiBearerAuth()
   @Post(':id/reviews')
-  addReview(@Param('id') id: string, @Body() dto: CreateReviewDto) {
-    return this.destinationsService.addReview(id, dto);
+  addReview(
+    @Param('id') id: string,
+    @CurrentUser() user: JwtUserPayload,
+    @Body() dto: CreateReviewDto,
+  ) {
+    return this.destinationsService.addReview(id, user.userId, dto);
   }
 }
