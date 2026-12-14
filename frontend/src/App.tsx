@@ -1155,13 +1155,17 @@ function DetailsPage({
   addReview,
   toggleFavorite,
   navigate,
+  user,
+  onRequireLogin,
 }: {
   destination: Destination;
   favorite: boolean;
   reviews: Review[];
-  addReview: (review: Omit<Review, "id" | "destinationId">) => Promise<void> | void;
+  addReview: (review: { rating: number; comment: string }) => Promise<void>;
   toggleFavorite: (id: string) => void;
   navigate: Navigate;
+  user: AuthUser | null;
+  onRequireLogin: () => void;
 }) {
   const detailPlan = destination.plan;
   const detailHeroImage =
