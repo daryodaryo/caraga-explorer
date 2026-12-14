@@ -1647,20 +1647,9 @@ export default function App() {
 
   const selected = allDestinations.find((destination) => destination.id === selectedId) ?? allDestinations[0];
 
-  const addReview = async (review: Omit<Review, "id" | "destinationId">) => {
-    try {
-      const savedReview = await postReview(selected.id, review);
-      setReviews((current) => [savedReview, ...current]);
-    } catch {
-      setReviews((current) => [
-        {
-          ...review,
-          id: `${selected.id}-${current.length + 1}`,
-          destinationId: selected.id,
-        },
-        ...current,
-      ]);
-    }
+    const addReview = async (review: { rating: number; comment: string }) => {
+    const savedReview = await postReview(selected.id, review);
+    setReviews((current) => [savedReview, ...current]);
   };
 
   return (
@@ -1697,7 +1686,7 @@ export default function App() {
             preset={listingPreset}
           />
         )}
-        {page === "details" && (
+          {page === "details" && (
           <DetailsPage
             destination={selected}
             favorite={favorites.includes(selected.id)}
@@ -1705,6 +1694,8 @@ export default function App() {
             addReview={addReview}
             toggleFavorite={toggleFavorite}
             navigate={navigate}
+            user={user}
+            onRequireLogin={() => setAuthModalOpen(true)}
           />
         )}
         {page === "favorites" && (
