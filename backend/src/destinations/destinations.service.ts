@@ -1,7 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Destination, Review } from '../database/entities';
+import { Destination, Review, User } from '../database/entities';
 import {
   CreateDestinationDto,
   CreateReviewDto,
@@ -16,6 +20,8 @@ export class DestinationsService {
     private readonly destRepo: Repository<Destination>,
     @InjectRepository(Review)
     private readonly reviewRepo: Repository<Review>,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
   ) {}
 
   async findAll(query: FilterDestinationsDto) {
@@ -115,11 +121,18 @@ export class DestinationsService {
     });
   }
 
-  async addReview(destinationId: string, dto: CreateReviewDto) {
+  async addReview(destinationId: string, userId: string, dto: CreateReviewDto) {
     await this.findOne(destinationId);
+
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
     const review = this.reviewRepo.create({
       destinationId,
-      name: dto.name.trim(),
+      userId,
+      name: user.fullName,
       rating: dto.rating,
       comment: dto.comment.trim(),
     });
