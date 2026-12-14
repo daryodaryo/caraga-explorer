@@ -1195,7 +1195,6 @@ function DetailsPage({
       changeSlide(event.clientX - rect.left > rect.width / 2 ? 1 : -1);
     }
   };
-  const [reviewerName, setReviewerName] = useState("");
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [reviewMessage, setReviewMessage] = useState("");
@@ -1203,22 +1202,32 @@ function DetailsPage({
     ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
     : 0;
 
-  const submitReview = async (event: FormEvent) => {
+    const submitReview = async (event: FormEvent) => {
     event.preventDefault();
-    if (!reviewerName.trim() || !comment.trim() || rating === 0) {
-      setReviewMessage("Add your name, a star rating, and a short review.");
+
+    if (!user) {
+      setReviewMessage("Please log in to submit your review.");
+      onRequireLogin();
+      return;
+    }
+    if (!comment.trim() || rating === 0) {
+      setReviewMessage("Add a star rating and a short review.");
       return;
     }
 
-    await addReview({
-      name: reviewerName.trim(),
-      rating,
-      comment: comment.trim(),
-    });
-    setReviewerName("");
-    setRating(0);
-    setComment("");
-    setReviewMessage("Thank you. Your review has been added.");
+    try {
+      await addReview({ rating, comment: comment.trim() });
+      setRating(0);
+      setComment("");
+      setReviewMessage("Thank you. Your review has been added.");
+    } catch (err: any) {
+      if (err?.status === 401) {
+        setReviewMessage("Your session expired. Please log in again.");
+        onRequireLogin();
+      } else {
+        setReviewMessage("Could not submit your review. Please try again.");
+      }
+    }
   };
 
   return (
@@ -1369,16 +1378,7 @@ function DetailsPage({
           <div className="reviews-layout">
             <form className="review-form" onSubmit={submitReview}>
               <h3>Leave a review</h3>
-              <label htmlFor="reviewer-name">Your name</label>
-              <input
-                id="reviewer-name"
-                value={reviewerName}
-                onChange={(event) => {
-                  setReviewerName(event.target.value);
-                  setReviewMessage("");
-                }}
-                placeholder="Traveler name"
-              />
+                {user && <p>Posting as {user.fullName}</p>}
               <fieldset className="rating-fieldset">
                 <legend>Your rating</legend>
                 <div className="star-rating">
