@@ -26,7 +26,7 @@ async function seed() {
   const adminEmail = 'admin@caragaexplorer.ph';
   const existingAdmin = await userRepo.findOne({ where: { email: adminEmail } });
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash('Admin', 10);
+    const passwordHash = await bcrypt.hash('Admin12345', 10);
     await userRepo.save(
       userRepo.create({
         fullName: 'Caraga Explorer Admin',
@@ -44,7 +44,7 @@ async function seed() {
   const travelerEmail = 'traveler@caragaexplorer.ph';
   const existingTraveler = await userRepo.findOne({ where: { email: travelerEmail } });
   if (!existingTraveler) {
-    const passwordHash = await bcrypt.hash('Traveler', 10);
+    const passwordHash = await bcrypt.hash('Traveler12345', 10);
     await userRepo.save(
       userRepo.create({
         fullName: 'Juan Dela Cruz',
