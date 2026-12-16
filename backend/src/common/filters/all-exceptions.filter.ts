@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { QueryFailedError } from 'typeorm';
+import { Prisma } from '../../generated/prisma/client';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -33,14 +33,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = resObj.message || message;
         error = resObj.error || HttpStatus[statusCode] || 'Error';
       }
-    } else if (exception instanceof QueryFailedError) {
-      const pgCode = (exception as any)?.driverError?.code;
-      if (pgCode === '23505') {
+    } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (exception.code === 'P2002') {
         statusCode = HttpStatus.CONFLICT;
         error = 'Conflict';
         message = 'A record with this value already exists.';
+      } else if (exception.code === 'P2025') {
+        statusCode = HttpStatus.NOT_FOUND;
+        error = 'Not Found';
+        message = 'The requested record was not found.';
+      } else if (exception.code === 'P2003') {
+        statusCode = HttpStatus.BAD_REQUEST;
+        error = 'Bad Request';
+        message = 'A related record does not exist.';
       } else {
-        this.logger.error('Database query error', (exception as Error).stack);
+        this.logger.error('Database query error', exception.stack);
       }
     } else if (exception instanceof Error) {
       this.logger.error(exception.message, exception.stack);

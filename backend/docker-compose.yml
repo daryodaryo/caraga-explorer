@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: caraga-explorer-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: caraga_explorer
+    ports:
+      - '5432:5432'
+    volumes:
+      - caraga_pgdata:/var/lib/postgresql/data
+
+volumes:
+  caraga_pgdata:

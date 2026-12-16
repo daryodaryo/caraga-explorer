@@ -1,4 +1,4 @@
-import { DetailPlan } from '../../destinations/entities/destination.entity';
+import { DestinationPlan as DetailPlan } from '../types';
 
 export interface DestinationSeedItem {
   id: string;

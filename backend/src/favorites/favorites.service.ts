@@ -1,45 +1,38 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Destination, Favorite } from '../database/entities';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class FavoritesService {
-  constructor(
-    @InjectRepository(Favorite)
-    private readonly favRepo: Repository<Favorite>,
-    @InjectRepository(Destination)
-    private readonly destRepo: Repository<Destination>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async listByUser(userId: string) {
-    const favorites = await this.favRepo.find({
+    const favorites = await this.prisma.favorite.findMany({
       where: { userId },
-      relations: { destination: true },
-      order: { createdAt: 'DESC' },
+      include: { destination: true },
+      orderBy: { createdAt: 'desc' },
     });
     return favorites.map((fav) => fav.destination);
   }
 
   async add(userId: string, destinationId: string) {
-    const dest = await this.destRepo.findOne({ where: { id: destinationId } });
+    const dest = await this.prisma.destination.findUnique({
+      where: { id: destinationId },
+    });
     if (!dest) {
       throw new NotFoundException(`Destination '${destinationId}' not found`);
     }
 
-    const existing = await this.favRepo.findOne({
-      where: { userId, destinationId },
+    await this.prisma.favorite.upsert({
+      where: { userId_destinationId: { userId, destinationId } },
+      update: {},
+      create: { userId, destinationId },
     });
-    if (!existing) {
-      const favorite = this.favRepo.create({ userId, destinationId });
-      await this.favRepo.save(favorite);
-    }
 
     return { saved: true, destinationId };
   }
 
   async remove(userId: string, destinationId: string) {
-    await this.favRepo.delete({ userId, destinationId });
+    await this.prisma.favorite.deleteMany({ where: { userId, destinationId } });
     return { saved: false, destinationId };
   }
 }

@@ -12,7 +12,8 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { DestinationPlan, GalleryItem } from '../../database/entities';
+import { DestinationPlan, GalleryItem } from '../../database/types';
+import { Type } from 'class-transformer';
 
 export class FilterDestinationsDto {
   @ApiPropertyOptional({ description: 'Search by name, province, or description' })
@@ -93,6 +94,7 @@ export class CreateDestinationDto {
   @ApiPropertyOptional({ type: 'array' })
   @IsOptional()
   @IsArray()
+  @Type(() => Object)
   gallery?: GalleryItem[];
 
   @ApiPropertyOptional({ type: 'object', additionalProperties: true })
@@ -109,12 +111,6 @@ export class CreateDestinationDto {
 export class UpdateDestinationDto extends PartialType(CreateDestinationDto) {}
 
 export class CreateReviewDto {
-  @ApiProperty({ example: 'Maria Santos' })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
-  name: string;
-
   @ApiProperty({ minimum: 1, maximum: 5, example: 5 })
   @IsInt()
   @Min(1)

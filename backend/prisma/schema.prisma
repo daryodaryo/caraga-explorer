@@ -1,0 +1,74 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  traveler
+  admin
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  fullName     String     @map("full_name") @db.VarChar(120)
+  email        String     @unique @db.VarChar(180)
+  passwordHash String     @map("password_hash")
+  role         Role       @default(traveler)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+  favorites    Favorite[]
+  reviews      Review[]
+
+  @@map("users")
+}
+
+model Destination {
+  uuid        String     @id @default(uuid()) @db.Uuid
+  id          String     @unique @db.VarChar(160)
+  name        String     @db.VarChar(160)
+  province    String     @db.VarChar(160)
+  category    String     @db.VarChar(60)
+  description String
+  image       String     @db.VarChar(500)
+  alt         String     @db.VarChar(300)
+  hiddenGem   Boolean    @default(false) @map("hidden_gem")
+  budget      String?    @db.VarChar(100)
+  duration    String?    @db.VarChar(100)
+  gallery     Json       @default("[]")
+  plan        Json?
+  isPublished Boolean    @default(true) @map("is_published")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+  reviews     Review[]
+  favorites   Favorite[]
+
+  @@map("destinations")
+}
+
+model Review {
+  id            String      @id @default(uuid()) @db.Uuid
+  destinationId String      @map("destination_id") @db.VarChar(160)
+  userId        String?     @map("user_id") @db.Uuid
+  name          String      @db.VarChar(120)
+  rating        Int
+  comment       String
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("reviews")
+}
+
+model Favorite {
+  userId        String      @map("user_id") @db.Uuid
+  destinationId String      @map("destination_id") @db.VarChar(160)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, destinationId])
+  @@map("favorites")
+}

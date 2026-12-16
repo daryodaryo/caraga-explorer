@@ -1,71 +1,70 @@
-import { DataSource } from 'typeorm';
-import * as bcrypt from 'bcrypt';
 import * as dotenv from 'dotenv';
+import * as bcrypt from 'bcrypt';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { DESTINATIONS_SEED } from './destinations.data';
 
 dotenv.config();
 
-const AppDataSource = new DataSource({
-  type: 'postgres',
-  url: process.env.DATABASE_URL,
-  ssl:
-    process.env.DATABASE_SSL === 'true'
-      ? { rejectUnauthorized: false }
-      : false,
-  entities: [__dirname + '/../../**/*.entity{.ts,.js}'],
-  synchronize: false,
+const url = process.env.DATABASE_URL as string;
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({
+    connectionString: url,
+    ssl:
+      process.env.DATABASE_SSL === 'true'
+        ? { rejectUnauthorized: false }
+        : false,
+  }),
 });
 
 async function seed() {
-  await AppDataSource.initialize();
+  // 1. Default admin account
+  await prisma.user.upsert({
+    where: { email: 'admin@caragaexplorer.ph' },
+    update: {},
+    create: {
+      fullName: 'Caraga Explorer Admin',
+      email: 'admin@caragaexplorer.ph',
+      passwordHash: await bcrypt.hash('Admin12345', 10),
+      role: 'admin',
+    },
+  });
+  console.log('Admin user ready: admin@caragaexplorer.ph');
 
-  const userRepo = AppDataSource.getRepository('User');
-  const destinationRepo = AppDataSource.getRepository('Destination');
+  // 2. Default traveler account for quick testing
+  await prisma.user.upsert({
+    where: { email: 'traveler@caragaexplorer.ph' },
+    update: {},
+    create: {
+      fullName: 'Juan Dela Cruz',
+      email: 'traveler@caragaexplorer.ph',
+      passwordHash: await bcrypt.hash('Traveler12345', 10),
+      role: 'traveler',
+    },
+  });
+  console.log('Traveler user ready: traveler@caragaexplorer.ph');
 
-  // 1. Seed default admin account
-  const adminEmail = 'admin@caragaexplorer.ph';
-  const existingAdmin = await userRepo.findOne({ where: { email: adminEmail } });
-  if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash('Admin', 10);
-    await userRepo.save(
-      userRepo.create({
-        fullName: 'Caraga Explorer Admin',
-        email: adminEmail,
-        passwordHash,
-        role: 'admin',
-      }),
-    );
-    console.log('Seeded admin user:', adminEmail);
-  } else {
-    console.log('Admin user already exists:', adminEmail);
+  // 3. Upsert all destinations with budget, duration, gallery, and plan
+  for (const d of DESTINATIONS_SEED) {
+    const data = {
+      ...d,
+      hiddenGem: d.hiddenGem ?? false,
+      gallery: (d.gallery ?? []) as unknown as Prisma.InputJsonValue,
+      plan: d.plan as unknown as Prisma.InputJsonValue,
+    };
+    await prisma.destination.upsert({
+      where: { id: d.id },
+      update: data,
+      create: data,
+    });
   }
-
-  // 2. Seed default traveler account for quick testing
-  const travelerEmail = 'traveler@caragaexplorer.ph';
-  const existingTraveler = await userRepo.findOne({ where: { email: travelerEmail } });
-  if (!existingTraveler) {
-    const passwordHash = await bcrypt.hash('Traveler', 10);
-    await userRepo.save(
-      userRepo.create({
-        fullName: 'Juan Dela Cruz',
-        email: travelerEmail,
-        passwordHash,
-        role: 'traveler',
-      }),
-    );
-    console.log('Seeded traveler user:', travelerEmail);
-  } else {
-    console.log('Traveler user already exists:', travelerEmail);
-  }
-
-  // 3. Upsert all 28 destinations with budget, duration, gallery, and plan
-  await destinationRepo.upsert(DESTINATIONS_SEED, ['id']);
-  console.log(`Seeded ${DESTINATIONS_SEED.length} destinations with budgets and plans.`);
-
-  await AppDataSource.destroy();
+  console.log(`Seeded ${DESTINATIONS_SEED.length} destinations.`);
 }
 
-seed().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
-});
+seed()
+  .catch((err) => {
+    console.error('Seed failed:', err);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
